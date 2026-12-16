@@ -1,0 +1,45 @@
+/* Stand-ins until the real fonts are unpacked: Arial scaled to the same widths, so no line wraps differently and nothing jumps. */
+@font-face { font-family: 'Archivo Stand-in'; font-weight: 400 900; font-stretch: 62% 72%; size-adjust: 65%; src: local('Arial Bold'), local('Liberation Sans Bold'), local('Roboto Bold'); }
+@font-face { font-family: 'Archivo Stand-in'; font-weight: 400 900; font-stretch: 73% 80%; size-adjust: 71%; src: local('Arial Bold'), local('Liberation Sans Bold'), local('Roboto Bold'); }
+@font-face { font-family: 'Archivo Stand-in'; font-weight: 400 900; font-stretch: 81% 125%; size-adjust: 86%; src: local('Arial Bold'), local('Liberation Sans Bold'), local('Roboto Bold'); }
+@font-face { font-family: 'Instrument Stand-in'; size-adjust: 101%; src: local('Arial'), local('Liberation Sans'), local('Roboto'); }
+:root {
+    /* ink */
+    --toner: #15161a;
+    --mute: #565861;
+    --rule: rgb(21 22 26 / .16);
+    --pen: #2334d9;
+    --pen-deep: #1724a3;
+    /* surfaces */
+    --white: #fff;
+    --wall: #e9e9e6;
+    /* paper stocks */
+    --canary: #ffdf3d;
+    --salmon: #ff9d8c;
+    --sky: #9ad3f7;
+    --mint: #9fe0b4;
+    --lilac: #cbb7f7;
+    --amber: #ffb54a;
+    --red: #b3261e;
+    /* type */
+    --display: 'Archivo', 'Archivo Stand-in', 'Arial Narrow', 'Helvetica Neue', Arial, sans-serif;
+    --body: 'Instrument Sans', 'Instrument Stand-in', 'Segoe UI', system-ui, sans-serif;
+    --t-mega: clamp(3.5rem, 8.4vw, 8.75rem);
+    --t-xl: clamp(2.75rem, 5.6vw, 5.5rem);
+    --t-lg: clamp(2rem, 3.4vw, 3.1rem);
+    --t-md: clamp(1.35rem, 1.8vw, 1.65rem);
+    /* space */
+    --gutter: clamp(18px, 4vw, 60px);
+    --band: clamp(64px, 9vw, 136px);
+    --radius: 3px;
+    --lift: 0 1px 1px rgb(21 22 26 / .12), 0 14px 24px -12px rgb(21 22 26 / .38);
+    --ease: cubic-bezier(.2, .8, .3, 1);
+    --top: 72px;
+}
+.paper-canary { --paper: var(--canary); }
+.paper-salmon { --paper: var(--salmon); }
+.paper-sky { --paper: var(--sky); }
+.paper-mint { --paper: var(--mint); }
+.paper-lilac { --paper: var(--lilac); }
+.paper-amber { --paper: var(--amber); }
+.paper-white { --paper: var(--white); }

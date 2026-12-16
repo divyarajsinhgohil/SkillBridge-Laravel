@@ -1,0 +1,78 @@
+/*
+  Section scenes. One idea per section, each played once when you scroll to it ("How it works" has its own file, how.css).
+
+  app.js puts .is-waiting on a scene that is still below the screen and swaps it for .is-in when it arrives.
+  With reduced motion, or without JavaScript, neither class is ever added and every section simply shows its finished state.
+
+  Only transform, translate, rotate, scale and opacity move here, so nothing is repainted while scrolling.
+*/
+
+/* ---------- shared: titles rise word by word, small text follows ---------- */
+.rise__word { display: inline-block; clip-path: inset(-.1em -.1em -.16em); }
+.rise__word > span { display: inline-block; }
+:is(.is-waiting, .is-in) .rise__word > span { transition: transform .6s calc(var(--i) * 45ms) var(--ease); }
+.is-waiting .rise__word > span { transform: translateY(125%); }
+:is(.is-waiting, .is-in)[data-soft], :is(.is-waiting, .is-in) [data-soft] { transition: opacity .45s calc(.12s + var(--s, 0) * 80ms), transform .55s calc(.12s + var(--s, 0) * 80ms) var(--ease); }
+.is-waiting[data-soft], .is-waiting [data-soft] { opacity: 0; transform: translateY(22px); }
+
+@media (prefers-reduced-motion: no-preference) {
+    /* ---------- hero: plays on load, no JavaScript needed ---------- */
+    .hero .rise__word > span { animation: rise .7s calc(.05s + var(--i) * 55ms) var(--ease) backwards; }
+    .hero__copy > :not(h1) { animation: follow .5s .4s var(--ease) backwards; }
+    .hero__search { animation-delay: .48s !important; } .hero__alt { animation-delay: .56s !important; }
+    /* the opening waits for its fonts, at most .9s (see partials/fonts) */
+    .fonts-wait .hero :is(.rise__word > span, .hero__copy > :not(h1), .pinned) { animation-play-state: paused; }
+    @keyframes rise { from { transform: translateY(125%); } }
+    @keyframes follow { from { opacity: 0; transform: translateY(18px); } }
+
+    /* flyers drop, swing from the pin, then hang in a slight draught */
+    .pinned { transform-origin: 50% 14px; animation: drop .45s var(--d) cubic-bezier(.3, .9, .4, 1) backwards, swing 1.5s var(--d) ease-out backwards, hang 4.6s calc(var(--d) + 1.5s) ease-in-out infinite alternate; }
+    .pinned:nth-child(1) { --d: .15s; } .pinned:nth-child(2) { --d: .27s; } .pinned:nth-child(3) { --d: .39s; }
+    .pinned:nth-child(4) { --d: .51s; } .pinned:nth-child(5) { --d: .63s; } .pinned:nth-child(6) { --d: .75s; }
+    .hero.is-away .pinned { animation-play-state: paused; }
+    @keyframes drop { from { opacity: 0; transform: translateY(-90px) scale(1.08); } }
+    @keyframes swing { 0% { rotate: calc(var(--tilt) + 10deg); } 30% { rotate: calc(var(--tilt) - 6deg); } 54% { rotate: calc(var(--tilt) + 3.4deg); } 76% { rotate: calc(var(--tilt) - 1.6deg); } 100% { rotate: var(--tilt); } }
+    @keyframes hang { from { rotate: var(--tilt); } to { rotate: calc(var(--tilt) + 1.7deg); } }
+
+    /* ---------- subjects: a strip of each subject's paper sweeps the row and leaves the name behind ---------- */
+    .subject-list li { position: relative; }
+    .subject-list li::after { content: ''; position: absolute; inset: 0; background: var(--paper); transform: scaleX(0); transform-origin: 0 50%; pointer-events: none; }
+    .subject-list li.is-waiting a { opacity: 0; }
+    .subject-list li.is-in::after { animation: sweep .8s var(--d) cubic-bezier(.65, 0, .25, 1); }
+    .subject-list li.is-in a { animation: shown .01s calc(var(--d) + .39s) backwards; }
+    @keyframes sweep { 0% { transform: scaleX(0); } 48%, 52% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
+    @keyframes shown { from { opacity: 0; } }
+
+    /* ---------- board: flyers are stuck up one after another ---------- */
+    [data-land] > .is-waiting { opacity: 0; }
+    [data-land] > .is-in { transform-origin: 50% 10px; animation: land .42s var(--d) cubic-bezier(.3, .9, .4, 1) backwards, settle 1.1s var(--d) ease-out backwards; }
+    [data-land] > :nth-child(2n) { --lean: -1; }
+    @keyframes land { from { opacity: 0; scale: 1.18; translate: 0 -34px; } }
+    @keyframes settle { 0% { rotate: calc(var(--lean, 1) * 5deg); } 34% { rotate: calc(var(--lean, 1) * -2.4deg); } 60% { rotate: calc(var(--lean, 1) * 1.2deg); } 82% { rotate: calc(var(--lean, 1) * -.5deg); } 100% { rotate: 0deg; } }
+    /* a ripple runs through the loose tabs once they are on screen */
+    [data-land] .is-in:is(.flyer__tabs, .your-flyer__tabs) > :not(.tab--torn, .tab--fall) { animation: ripple .65s calc(.2s + var(--n, 0) * 32ms) ease-out; }
+    @keyframes ripple { 35% { transform: perspective(260px) rotateX(40deg); } 68% { transform: perspective(260px) rotateX(-16deg); } }
+
+    /* ---------- teach / learn: two people, two papers, meeting in the middle ---------- */
+    .span { overflow-x: clip; }
+    :is(.is-waiting, .is-in) > .span__half { transition: transform .85s cubic-bezier(.3, .75, .25, 1); }
+    .is-waiting > .span__half { transform: translateX(calc(-100% - max(var(--gutter), (100vw - 1360px) / 2))); }
+    .is-waiting > .span__half + .span__half { transform: translateX(calc(100% + max(var(--gutter), (100vw - 1360px) / 2))); }
+    .span__title:is(.is-waiting, .is-in) > span { transition: transform .75s var(--ease), opacity .35s; }
+    .span__title.is-waiting > span { opacity: 0; transform: translateX(-34%); }
+    .span__title.is-waiting > span + span { transform: translateX(34%); }
+
+    /* ---------- footer: the last sheet's tabs unfold ---------- */
+    .foot__tabs.is-waiting a { opacity: 0; }
+    .foot__tabs.is-in a { animation: unfold .6s calc(var(--n, 0) * 60ms) cubic-bezier(.3, 1.35, .5, 1) backwards; }
+    @keyframes unfold { from { opacity: 0; transform: perspective(900px) rotateX(-88deg); } 30% { opacity: 1; } }
+}
+
+/* a torn-off tab on its way down; app.js adds it over the gap, drops it and takes it away again */
+.tab--fall, .foot__fall { position: absolute; top: 0; z-index: 4; pointer-events: none; }
+.tab--fall { height: 100%; }
+.foot__fall { background: var(--paper); border-left: 1px dashed rgb(21 22 26 / .55); height: clamp(200px, 18vw, 262px); transform-origin: 50% 0; }
+
+@media print {
+    .is-waiting, .is-waiting * { opacity: 1 !important; transform: none !important; }
+}

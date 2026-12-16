@@ -1,0 +1,141 @@
+/*
+  How it works: one flyer acts out three moments.
+  Every scene is a state on the stage ([data-step] 0 to 3), so it plays forwards and backwards as you scroll.
+  Moving things only use transform, rotate, translate and opacity, which the graphics card handles without repainting. Photos have
+  their paper colour baked in (guitar-flyer.jpg) because live blending made scrolling stutter.
+  Step 0 only exists while the section is off screen; app.js sets it. Without JS or with reduced motion you get the finished scene.
+*/
+.how__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(36px, 7vw, 120px); align-items: start; }
+.how__stage { position: sticky; top: var(--top); height: calc(100svh - var(--top)); margin-left: calc(-1 * max(var(--gutter), (100vw - 1360px) / 2)); background: var(--lilac); display: grid; place-items: center; overflow: hidden; contain: layout paint style; }
+.is-live .demo, .is-live::before, .is-live::after, .is-live[data-step="1"] .extra { will-change: transform; }
+.how__steps { padding-block: var(--band) 0; }
+.how__steps h2 { font-size: var(--t-xl); font-stretch: 68%; margin-bottom: 20px; }
+.how__steps li { min-height: 52vh; padding-top: 12vh; display: flex; flex-direction: column; align-items: flex-start; }
+.how__steps li:last-child { min-height: 54vh; }
+.how__steps h3 { font-size: clamp(2.2rem, 3.9vw, 3.7rem); font-stretch: 70%; margin-bottom: 14px; transition: color .4s; }
+.how__steps li p { font-size: 1.1875rem; max-width: 38ch; }
+
+/* a pen line runs from each step to the next, drawn by scrolling */
+.trail { flex: 1 1 0; height: 0; min-height: 90px; width: 120px; margin: 26px 0 calc(-12vh + 22px) 6px; overflow: visible; color: var(--pen); }
+.trail path { stroke: currentColor; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 2; }
+.trail__head { transition: stroke-dashoffset .3s ease-out; }
+
+/* the paper behind the scene changes with each step */
+.how__stage::before, .how__stage::after { content: ''; position: absolute; inset: -9%; background: var(--sky); transform: translateY(112%) rotate(-7deg); transition: transform .8s var(--ease); }
+.how__stage::after { background: var(--mint); transform: translateY(112%) rotate(7deg); }
+.how__stage:is([data-step="2"], [data-step="3"])::before, .how__stage[data-step="3"]::after { transform: none; }
+
+/* other flyers on the wall: you are choosing between these in step 1 */
+.extra { position: absolute; z-index: 1; width: clamp(170px, 34%, 250px); transition: transform .7s var(--ease), opacity .4s, visibility 0s; }
+.extra__sheet { display: grid; gap: 8px; align-content: start; min-height: 210px; padding: 16px 18px; background: var(--paper); box-shadow: var(--lift); }
+.extra__sheet span { font-weight: 600; }
+.extra__sheet b { font: 850 clamp(1.9rem, 2.6vw, 2.5rem)/.92 var(--display); font-stretch: 68%; letter-spacing: -.015em; }
+.extra__tabs { height: 62px; background: repeating-linear-gradient(90deg, var(--paper) 0 calc(20% - 1px), rgb(21 22 26 / .38) calc(20% - 1px) 20%); }
+.extra:nth-of-type(1) { left: -7%; top: 5%; rotate: 5deg; --out: translate(-120%, -30%) rotate(-18deg); }
+.extra:nth-of-type(2) { right: -8%; top: 9%; rotate: -6deg; --out: translate(120%, -30%) rotate(16deg); }
+.extra:nth-of-type(3) { left: -3%; bottom: -8%; rotate: -4deg; --out: translate(-125%, 40%) rotate(14deg); }
+.extra:nth-of-type(4) { right: -4%; bottom: -5%; rotate: 4deg; --out: translate(125%, 40%) rotate(-14deg); }
+:is([data-step="2"], [data-step="3"]) .extra { transform: var(--out); visibility: hidden; transition-delay: 0s, 0s, .7s; }
+
+/* the flyer */
+.demo { --tabs: 96px; --up: 190px; position: relative; z-index: 2; width: min(330px, 62%); rotate: -3deg; transform-origin: 50% 14px; transition: transform .8s var(--ease); }
+.demo__sheet { position: relative; background: var(--paper); box-shadow: var(--lift); padding: 20px 22px 0; display: grid; gap: 12px; overflow: hidden; }
+.demo__sheet span { font-weight: 600; }
+.demo__sheet b { font: 850 3rem/.9 var(--display); font-stretch: 68%; letter-spacing: -.015em; }
+.demo__sheet img { width: calc(100% + 44px); max-width: none; margin-inline: -22px; aspect-ratio: 3 / 2; object-fit: cover; }
+/* the copier: blank paper with a bar of light on its edge slides off and leaves the print behind */
+.demo__sheet::after { content: ''; position: absolute; inset: 0 -1px 0 -40%; background: linear-gradient(90deg, transparent, #fff 20%, var(--paper) 28.6%); transform: translateX(101%); transition: transform .75s .3s linear; }
+.demo__tabs { display: flex; height: var(--tabs); position: relative; }
+.demo__tabs .tab { padding-top: 17px; }
+.demo__stub { position: absolute; left: calc(100% / 3); top: 0; width: calc(100% / 6); height: 16px; background: var(--paper); clip-path: polygon(0 0, 100% 0, 100% 50%, 84% 88%, 68% 52%, 50% 100%, 32% 56%, 15% 84%, 0 44%); }
+.demo__tab { position: relative; z-index: 4; transform-origin: 50% 50%; clip-path: polygon(0 0, 15% 0, 32% 0, 50% 0, 68% 0, 84% 0, 100% 0, 100% 100%, 0 100%); transition: transform .6s var(--ease), translate .6s var(--ease), clip-path 0s .4s; }
+.demo__ring { position: absolute; left: -24px; top: 30px; width: calc(100% + 44px); max-width: none; overflow: visible; }
+.demo__ring path, .demo__under path { stroke: var(--pen); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 1 2; stroke-dashoffset: 1.04; transition: stroke-dashoffset .4s ease-out; }
+
+/* the request */
+.demo__note { position: absolute; z-index: 3; left: 60%; top: calc(100% - var(--tabs) - var(--up)); width: 88%; padding: 20px 22px; background: var(--white); box-shadow: var(--lift); line-height: 1.45; opacity: 0; transform: translateY(70px) rotate(14deg); transition: transform .7s var(--ease), opacity .3s; }
+.demo__note > b { display: block; margin-bottom: 4px; }
+.demo__word { display: inline-block; font-style: normal; opacity: 0; transition: opacity .08s linear; }
+.demo__key { position: relative; display: inline-block; font-style: normal; white-space: nowrap; }
+.demo__under { position: absolute; left: -2%; bottom: -5px; width: 104%; max-width: none; height: 9px; overflow: visible; }
+.demo__stamp { position: absolute; right: 14px; bottom: -16px; padding: 5px 12px 6px; border: 3px solid #0f6b35; border-radius: var(--radius); color: #0f6b35; background: rgb(255 255 255 / .8); font: 850 1.5rem/1 var(--display); font-stretch: 80%; opacity: 0; transform: rotate(10deg) scale(2.4); transition: transform .2s, opacity .15s; }
+
+/* the reply. No shadow here: a blurred shadow on uneven corners froze the page for 250ms the first time it was drawn */
+.demo__chat { position: absolute; z-index: 5; left: 60%; top: calc(100% - var(--tabs) - 92px); width: 88%; display: grid; gap: 10px; justify-items: start; line-height: 1.45; }
+.demo__chat p { max-width: 94%; padding: 11px 15px; background: var(--white); border-radius: 16px 16px 16px 3px; transform-origin: 0 100%; opacity: 0; transform: scale(.4) translateY(20px); transition: transform .25s, opacity .2s; }
+.demo__chat .is-me { justify-self: end; background: var(--pen); color: #fff; border-radius: 16px 16px 3px 16px; transform-origin: 100% 100%; }
+.demo__typing { position: absolute; left: 0; top: 0; display: flex; gap: 5px; padding: 16px 17px; background: var(--white); border-radius: 16px 16px 16px 3px; opacity: 0; }
+.demo__typing i { width: 8px; height: 8px; border-radius: 50%; background: var(--mute); }
+
+/* scene 0: waiting off screen */
+[data-step="0"] .demo { transform: translateY(-165%) rotate(9deg); }
+[data-step="0"] .extra { opacity: 0; transform: scale(1.35) rotate(9deg); }
+[data-step="0"] .demo__sheet::after { transform: none; }
+
+/* scene 1: pinned up, copied, circled */
+[data-step="1"] .demo__ring path { stroke-dashoffset: 0; transition: stroke-dashoffset .7s .95s ease-out; }
+[data-step="1"] .extra:nth-of-type(2) { transition-delay: .1s; } [data-step="1"] .extra:nth-of-type(3) { transition-delay: .2s; } [data-step="1"] .extra:nth-of-type(4) { transition-delay: .3s; }
+
+/* scene 2: a tab is torn off and the request gets written */
+:is([data-step="2"], [data-step="3"]) .demo { transform: translate(-25%, -3%); }
+:is([data-step="2"], [data-step="3"]) .demo__tab { clip-path: polygon(0 5px, 15% 13px, 32% 7px, 50% 15px, 68% 7px, 84% 13px, 100% 6px, 100% 100%, 0 100%); /* sideways and upwards run on different curves, so it tugs down first and then flies in an arc */ transform: translateX(var(--tab-x, 490%)) rotate(-83deg); translate: 0 calc(-1 * var(--up) - var(--tabs) / 2 - 4px); transition: transform .8s .25s cubic-bezier(.55, 0, .2, 1), translate .8s .25s cubic-bezier(.6, -.55, .25, 1.08), clip-path 0s .36s; }
+:is([data-step="2"], [data-step="3"]) .demo__note { opacity: 1; transform: rotate(5deg); transition-delay: .25s; }
+:is([data-step="2"], [data-step="3"]) .demo__word { opacity: 1; transition-delay: calc(.85s + var(--i) * 60ms); }
+:is([data-step="2"], [data-step="3"]) .demo__under path { stroke-dashoffset: 0; transition: stroke-dashoffset .35s 1.85s ease-out; }
+
+/* scene 3: accepted, and the conversation starts */
+[data-step="3"] .demo { --lift-note: 104px; }
+[data-step="3"] .demo__tab { translate: 0 calc(-1 * var(--up) - var(--tabs) / 2 - 4px - var(--lift-note)); transform: translateX(var(--tab-x, 490%)) rotate(-87deg); transition: transform .7s var(--ease), translate .7s var(--ease); }
+[data-step="3"] .demo__note { transform: translateY(calc(-1 * var(--lift-note))) rotate(2deg); transition-delay: 0s; }
+[data-step="3"] .demo__word { transition-delay: 0s; } [data-step="3"] .demo__under path { transition-delay: .1s; }
+[data-step="3"] .demo__stamp { opacity: 1; transform: rotate(-8deg); transition: transform .2s .4s cubic-bezier(.6, 0, 1, .7), opacity .1s .4s; }
+[data-step="3"] .demo__chat p { opacity: 1; transform: none; transition: transform .45s 1.35s cubic-bezier(.3, 1.6, .5, 1), opacity .15s 1.35s; }
+[data-step="3"] .demo__chat .is-me { transition-delay: 1.95s; }
+
+@media (prefers-reduced-motion: no-preference) {
+    /* swings from its pin after every move */
+    [data-step="1"] .demo { animation: swing-in 1.6s .05s ease-out both; transition: transform .5s .05s cubic-bezier(.3, .9, .4, 1); }
+    [data-step="2"] .demo { animation: tugged 1.4s .22s ease-out; }
+    [data-step="3"] .demo { animation: stamped .45s .57s ease-out; }
+    @keyframes swing-in { 0% { rotate: 10deg; } 28% { rotate: -9deg; } 50% { rotate: 1deg; } 70% { rotate: -5deg; } 86% { rotate: -2.2deg; } 100% { rotate: -3deg; } }
+    @keyframes tugged { 0% { rotate: -3deg; } 18% { rotate: -6.5deg; } 34% { rotate: 1.5deg; } 55% { rotate: -5deg; } 76% { rotate: -2deg; } 100% { rotate: -3deg; } }
+    @keyframes stamped { 0%, 100% { rotate: -3deg; } 25% { rotate: -1.6deg; } 60% { rotate: -3.5deg; } }
+    [data-step="3"] .demo__typing { animation: typing .75s .65s both; }
+    [data-step="3"] .demo__typing i { animation: dot .4s .7s 2 ease-in-out; } .demo__typing i:nth-child(2) { animation-delay: .8s !important; } .demo__typing i:nth-child(3) { animation-delay: .9s !important; }
+    @keyframes typing { 0% { opacity: 0; transform: translateY(12px); } 15%, 88% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+    @keyframes dot { 40% { transform: translateY(-5px); } 80% { transform: none; } }
+    /* a draught moves the paper, only while the stage is on screen */
+    .is-live .demo__tabs .tab:not(.demo__tab) { animation: draught 2.6s ease-in-out infinite alternate; }
+    .is-live .demo__tabs .tab:nth-child(2n) { animation-duration: 3.1s; animation-delay: -1.2s; } .is-live .demo__tabs .tab:nth-child(3n) { animation-duration: 2.2s; animation-delay: -.7s; }
+    @keyframes draught { from { transform: perspective(260px) rotateX(-6deg) rotate(-1.4deg); } to { transform: perspective(260px) rotateX(24deg) rotate(1.8deg); } }
+    .is-live[data-step="1"] .extra > * { animation: bob 4.5s ease-in-out infinite alternate; }
+    .is-live[data-step="1"] .extra:nth-of-type(2n) > * { animation-duration: 5.6s; animation-delay: -2s; }
+    @keyframes bob { from { translate: 0 -5px; } to { translate: 0 7px; } }
+}
+
+/* right column; .how--live is added by app.js only when motion is welcome. Titles and text rise through motion.css */
+.how--live li:not(.is-on) h3 { color: rgb(21 22 26 / .5); }
+.how--live .trail:not(.is-done) .trail__head { stroke-dashoffset: 1.04; }
+
+@media (min-width: 1500px) and (min-height: 860px) { .demo { scale: 1.16; } }
+@media (min-width: 600px) and (max-width: 900px) and (min-height: 900px) { .demo { scale: 1.35; } .extra { scale: 1.3; } }
+@media (max-width: 900px) {
+    .how__grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .how__stage { margin-inline: calc(-1 * var(--gutter)); height: 46svh; min-height: 330px; z-index: 2; }
+    .how__steps { padding-top: 40px; }
+    .how__steps li { min-height: 46svh; padding-top: 34px; }
+    .how__steps li:last-child { min-height: 0; padding-bottom: 60px; }
+    .trail { min-height: 70px; width: 90px; margin: 18px 0 -18px 4px; }
+    .demo { --tabs: 66px; --up: 150px; --tab-x: 480%; width: 210px; }
+    .demo__sheet { padding: 14px 16px 0; gap: 8px; }
+    .demo__sheet b { font-size: 2rem; }
+    .demo__sheet img { width: calc(100% + 32px); margin-inline: -16px; aspect-ratio: 2 / 1; }
+    .demo__note, .demo__chat { left: 54%; width: 104%; font-size: .9375rem; }
+    .demo__note { padding: 14px 16px; }
+    .demo__chat { top: calc(100% - var(--tabs) - 48px); gap: 7px; }
+    .demo__chat p { padding: 9px 13px; }
+    .demo__stamp { font-size: 1.2rem; }
+    [data-step="3"] .demo { --lift-note: 58px; }
+    .extra { width: 142px; } .extra__sheet { min-height: 150px; padding: 12px 14px; } .extra__sheet b { font-size: 1.5rem; } .extra__tabs { height: 44px; }
+    .extra:nth-of-type(1) { left: -46px; } .extra:nth-of-type(2) { right: -50px; } .extra:nth-of-type(3) { left: -34px; bottom: -22%; } .extra:nth-of-type(4) { right: -38px; bottom: -18%; }
+}

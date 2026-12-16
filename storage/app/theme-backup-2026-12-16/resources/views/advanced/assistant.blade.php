@@ -1,0 +1,8 @@
+@extends('layouts.app')
+@section('title','Learning assistant')
+@section('content')
+<section class="section"><div class="container"><span class="eyebrow">GUIDED DISCOVERY</span><h1>Learning assistant</h1><p>Describe your goal and get skill matches from the SkillBridge catalogue. This is a local catalogue-based assistant; it does not send your data to an external AI service.</p>
+<form method="POST" action="{{ route('advanced.assistant.run') }}" class="panel" style="padding:24px;display:grid;gap:14px;max-width:760px">@csrf<label>What do you want to learn?<input name="goal" maxlength="240" required value="{{ old('goal',$goal ?? '') }}" placeholder="e.g. build a website, improve spoken English"></label><label>Current level<select name="level" required>@foreach(['Beginner','Intermediate','Advanced'] as $level)<option value="{{ $level }}" @selected(old('level',$selectedLevel ?? 'Beginner')===$level)>{{ $level }}</option>@endforeach</select></label><label>Preferred format<select name="mode" required>@foreach(['Online','In person','Both'] as $mode)<option value="{{ $mode }}" @selected(old('mode',$selectedMode ?? 'Online')===$mode)>{{ $mode }}</option>@endforeach</select></label><button class="btn btn-primary">Suggest skills</button></form>
+@if(isset($skills))<h2 style="margin-top:32px">Suggestions for “{{ $goal }}”</h2>@if($skills->count())<div class="skills-grid">@foreach($skills as $skill)@include('partials.skill-card',['skill'=>$skill])@endforeach</div>@else<p>No matching skills are currently listed. Try a broader goal or a different level.</p>@endif @endif
+</div></section>
+@endsection

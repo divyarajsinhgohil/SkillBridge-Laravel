@@ -1,0 +1,3 @@
+<?php
+use Illuminate\Database\Migrations\Migration;use Illuminate\Database\Schema\Blueprint;use Illuminate\Support\Facades\Schema;
+return new class extends Migration { public function up(): void {Schema::create('skill_requests',function(Blueprint $t){$t->id();$t->foreignId('skill_id')->constrained()->cascadeOnDelete();$t->foreignId('requester_id')->constrained('users')->cascadeOnDelete();$t->foreignId('owner_id')->constrained('users')->cascadeOnDelete();$t->text('message');$t->enum('status',['pending','accepted','rejected','completed'])->default('pending');$t->timestamps();$t->index(['owner_id','status']);$t->index(['requester_id','status']);});} public function down(): void {Schema::dropIfExists('skill_requests');}};

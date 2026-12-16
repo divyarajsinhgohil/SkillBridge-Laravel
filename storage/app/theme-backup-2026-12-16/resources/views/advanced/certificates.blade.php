@@ -1,0 +1,6 @@
+@extends('layouts.app')
+@section('title','Certificates')
+@section('content')
+<section class="section"><div class="container"><span class="eyebrow">YOUR ACHIEVEMENTS</span><h1>Certificates</h1><p>Certificates are issued for completed learning requests.</p>
+@if($certificates->count())<div class="skills-grid">@foreach($certificates as $certificate)<article class="panel" style="padding:28px;border:1px solid #ded6ff;border-radius:18px"><span class="eyebrow">SKILLBRIDGE CERTIFICATE</span><h2>{{ $certificate->skill->title }}</h2><p>Awarded to <strong>{{ auth()->user()->name }}</strong></p><p>Teacher: {{ $certificate->skillRequest->owner->name }}</p><p>Issued {{ $certificate->issued_at->format('d M Y') }}</p><div style="padding:12px;background:#f6f3ff;border-radius:10px"><small>Certificate code</small><br><strong>{{ $certificate->certificate_code }}</strong></div><button class="btn btn-ghost btn-sm" onclick="window.print()" style="margin-top:16px">Print / Save as PDF</button></article>@endforeach</div>@else<div class="empty-state"><h3>No certificates yet</h3><p>Complete a learning request and issue your certificate from Learning Progress.</p><a class="btn btn-primary" href="{{ route('advanced.progress') }}">View learning progress</a></div>@endif</div></section>
+@endsection
