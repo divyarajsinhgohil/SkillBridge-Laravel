@@ -205,3 +205,8 @@ The password for every demo account is `password`.
 To see both sides, log in as Aarav in one browser and Riya in a private window. Take a tab on the guitar flyer as Aarav, then accept it as Riya. A tab goes missing on the board.
 
 Change all demo passwords before using this on a public server.
+
+
+---
+
+Built by [Divyarajsinh Gohil](https://github.com/divyarajsinhgohil).
