@@ -210,3 +210,6 @@ Change all demo passwords before using this on a public server.
 ---
 
 Built by [Divyarajsinh Gohil](https://github.com/divyarajsinhgohil).
+
+
+If this project helped you, consider giving it a star.
